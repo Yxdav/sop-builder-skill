@@ -74,7 +74,7 @@ Build a JSON object with the SOP content and pass it to the generation script.
 ### Run the script
 
 ```bash
-node "C:/Users/23057/.claude/skills/sop-builder/scripts/generate_sop.js" '<JSON_STRING>'
+NODE_PATH="${CLAUDE_PLUGIN_DATA}/node_modules" node "${CLAUDE_PLUGIN_ROOT}/scripts/generate_sop.js" '<JSON_STRING>'
 ```
 
 Where `<JSON_STRING>` is a single-quoted JSON string with this structure:

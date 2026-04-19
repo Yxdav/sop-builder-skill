@@ -1,12 +1,27 @@
 # sop-builder
 
-A [Claude Code](https://claude.com/claude-code) skill that turns a rough description of an IT process into a polished, client-ready **Standard Operating Procedure** as a formatted `.docx` (and optionally `.pdf`).
+A [Claude Code](https://claude.com/claude-code) plugin that turns a rough description of an IT process into a polished, client-ready **Standard Operating Procedure** as a formatted `.docx` (and optionally `.pdf`).
 
 Built for MSPs, IT consultants, and internal IT teams who need to ship consistent, non-technical-friendly SOPs fast — without wrestling with Word templates.
 
+## Install from the marketplace (recommended)
+
+Inside Claude Code, run:
+
+```
+/plugin marketplace add Yxdav/sop-builder-skill
+/plugin install sop-builder@sop-builder-marketplace
+```
+
+That's it. Node dependencies install automatically on first use via a `SessionStart` hook.
+
+**Requirements:**
+- Node.js 18+ on your `PATH`
+- (Optional, for PDF export) Windows with Microsoft Word installed
+
 ## What it does
 
-Given any input — a pasted outline, a loose description, or nothing at all — the skill:
+Given any input — a pasted outline, a loose description, or nothing at all — the plugin:
 
 1. **Maps your input** to a fixed five-section SOP structure (Title, Purpose, Procedure, Outputs, FAQs).
 2. **Asks only for what's missing**, one gap at a time, in plain language.
@@ -18,51 +33,19 @@ Given any input — a pasted outline, a loose description, or nothing at all —
 ### Design principles baked in
 
 - **One SOP, one process.** Adjacent steps that belong to a different SOP go in *Outputs* as a `→ See [related SOP]` reference, not as steps.
-- **Written for non-technical readers.** Headlines speak to the reader ("You are logged in"), UI elements are described by what the reader sees ("three-line menu icon"), and jargon is avoided.
+- **Written for non-technical readers.** Headlines speak to the reader ("You are logged in"), UI elements are described by what the reader sees ("three-line menu icon"), jargon avoided.
 - **Lean writing.** No filler phrases, no restating headlines in bodies, no over-explaining obvious clicks.
 - **Per-step screenshots** are optional — drop a file path and it's embedded, auto-scaled to page width.
 
-## Installation
-
-### 1. Clone into your Claude Code skills folder
-
-**Windows:**
-```bash
-git clone https://github.com/Yxdav/sop-builder-skill.git "%USERPROFILE%\.claude\skills\sop-builder"
-```
-
-**macOS / Linux:**
-```bash
-git clone https://github.com/Yxdav/sop-builder-skill.git ~/.claude/skills/sop-builder
-```
-
-### 2. Install the Node dependencies
-
-```bash
-cd ~/.claude/skills/sop-builder/scripts
-npm install
-```
-
-Requires **Node.js 18+**.
-
-### 3. (Optional) PDF export
-
-PDF conversion uses Word's COM object via PowerShell, so it only works on **Windows with Microsoft Word installed**. If Word isn't available, the skill will still produce the `.docx` — you just won't get the one-step PDF.
-
-### 4. Restart Claude Code
-
-The skill is auto-discovered. You should see `sop-builder` in your skills list.
-
 ## Usage
 
-Just ask naturally. Any of these will trigger the skill:
+Just ask naturally in Claude Code. Any of these will trigger it:
 
 - "Create an SOP for resetting a user's MFA device"
 - "Write a standard operating procedure for onboarding a new client mailbox"
 - "Make an IT SOP"
-- `/sop-builder`
 
-Even a vague prompt works — the skill will ask targeted questions to fill in gaps.
+Even a vague prompt works — the plugin will ask targeted questions to fill in gaps.
 
 ### Example flow
 
@@ -95,24 +78,36 @@ Every generated SOP has exactly these sections:
 | **Outputs** | Observable signals that the procedure is complete |
 | **FAQs** | Common questions, edge cases |
 
-## Calling the generator directly
+## Manual install (without the marketplace)
 
-If you want to invoke the script outside Claude Code:
+If you'd rather manage the skill yourself:
 
 ```bash
-node scripts/generate_sop.js '<JSON_STRING>'
+# Windows
+git clone https://github.com/Yxdav/sop-builder-skill.git "%USERPROFILE%\.claude\skills\sop-builder-manual"
+
+# macOS / Linux
+git clone https://github.com/Yxdav/sop-builder-skill.git ~/.claude/skills/sop-builder-manual
 ```
 
-The JSON shape is documented in [`skill.md`](./skill.md#step-3-generate-the-docx). The file is saved to the **current working directory**.
+Then `cd` into `plugins/sop-builder` and run `npm install`. Note that paths in `SKILL.md` reference `${CLAUDE_PLUGIN_ROOT}` — for a non-plugin install you'll need to adjust those to absolute paths.
 
 ## Repository layout
 
 ```
 sop-builder-skill/
-├── skill.md              # Skill definition Claude reads
-├── scripts/
-│   ├── generate_sop.js   # Node generator (uses `docx` + `image-size`)
-│   └── package.json
+├── .claude-plugin/
+│   └── marketplace.json            # Marketplace manifest (lists plugins)
+├── plugins/
+│   └── sop-builder/
+│       ├── .claude-plugin/
+│       │   └── plugin.json         # Plugin manifest + SessionStart hook
+│       ├── skills/
+│       │   └── sop-builder/
+│       │       └── SKILL.md        # Skill definition Claude reads
+│       ├── scripts/
+│       │   └── generate_sop.js     # Node generator (uses `docx` + `image-size`)
+│       └── package.json
 ├── .gitignore
 └── README.md
 ```

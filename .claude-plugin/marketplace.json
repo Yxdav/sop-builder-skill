@@ -1,0 +1,11 @@
+{
+  "name": "sop-builder-marketplace",
+  "owner": { "name": "Yxdav" },
+  "plugins": [
+    {
+      "name": "sop-builder",
+      "source": "./plugins/sop-builder",
+      "description": "Generate client-ready IT Standard Operating Procedure .docx (and optional PDF) files from a rough description."
+    }
+  ]
+}
